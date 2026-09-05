@@ -1,10 +1,6 @@
 allowBuilds:
-  '@firebase/util': true
-  '@google/genai': true
-<<<<<<< HEAD
-  esbuild: true
-  protobufjs: true
-=======
-  protobufjs: true
+  '@firebase/util': set this to true or false
+  '@google/genai': set this to true or false
+  esbuild: set this to true or false
+  protobufjs: set this to true or false
   sharp: true
->>>>>>> 1913baf75b32a162755e8a963188fc951bd2e164

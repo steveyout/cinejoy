@@ -4,19 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-<<<<<<< HEAD
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview --port 5179 --host=0.0.0.0",
-    "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
-=======
     "dev": "npx next dev",
     "build": "npx next build",
     "start": "npx next start -p 5179",
     "lint": "npx next lint",
     "clean": "rm -rf .next"
->>>>>>> 1913baf75b32a162755e8a963188fc951bd2e164
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
