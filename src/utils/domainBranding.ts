@@ -23,49 +23,43 @@ export interface DomainBrandConfig {
   hqBadge?: boolean;
 }
 
-export const getDomainBranding = (): DomainBrandConfig => {
-  if (typeof window === 'undefined') {
-    return {
-      brandName: 'Cinejoy',
-      brandShortName: 'Cinejoy',
-      brandSub: 'CINEMA JOY',
-      documentTitle: 'Cinejoy',
-      description: 'Stream Thousands of Movies & TV Shows Free on Cinejoy.',
-      ogDescription: 'Watch Free Movies & TV Shows Online, for free.',
-      ogImageAlt: 'Cinejoy - Watch Free Movies & TV Shows Online',
-      keywords: 'cinejoy, cinejoy.to, watch free movies, free movies to watch online, watch movies online free, free movies streaming, free movies full, free movies download, watch movies hd, movies to watch, plus, ver, assistir, filmes, series, seriados, online, gratis, torrent, legendado, dublados, Series, HD, 720p, 1080p, 4k, cinema',
-      domain: 'cinejoy.to',
-      logoType: 'cinejoy',
-      accentGradient: 'from-amber-400 via-rose-500 to-purple-600',
-      badgeGlowColor: 'rgba(245, 158, 11, 0.45)',
-    };
+export const getDomainBranding = (hostOrDomain?: string | null): DomainBrandConfig => {
+  let hostname = '';
+  let brandParam = '';
+
+  if (hostOrDomain) {
+    const cleanHost = hostOrDomain.toLowerCase().replace(/:\d+$/, '');
+    hostname = cleanHost;
+    if (cleanHost.includes('brand=')) {
+      const match = cleanHost.match(/brand=([a-z0-9_-]+)/);
+      if (match) brandParam = match[1];
+    }
+  } else if (typeof window !== 'undefined') {
+    hostname = window.location.hostname.toLowerCase();
+    const urlParams = new URLSearchParams(window.location.search);
+    brandParam = urlParams.get('brand')?.toLowerCase() || '';
   }
 
-  const hostname = window.location.hostname.toLowerCase();
-  
-  // Allow URL query override for previewing across environments (e.g. ?brand=flixhq or ?brand=cinejoy)
-  const urlParams = new URLSearchParams(window.location.search);
-  const brandParam = urlParams.get('brand')?.toLowerCase();
-
-  // 1. FlixHQ Branding (flixhq.to, flixhq.ink, flixhq)
-  // When accessing via flixhq.ink, maps to flixhq.to
+  // 1. FlixHQ Branding (flixhq.ink, www.flixhq.ink, flixhq.to, flihq.to, flixhq)
+  // Competing with flixhqz.com
   if (
     brandParam === 'flixhq' ||
     hostname.includes('flixhq') ||
     hostname.includes('flixhq.ink') ||
+    hostname.includes('flixhq.to') ||
     hostname.includes('flihq.to') ||
-    hostname.includes('flixhq.to')
+    (hostname.includes('flix') && !hostname.includes('cinejoy'))
   ) {
     return {
       brandName: 'FlixHQ',
       brandShortName: 'FlixHQ',
       brandSub: 'STREAM FREE HD',
-      documentTitle: 'FlixHQ - Watch TV Shows Online Free, Watch Movies Online Free',
-      description: 'FlixHQ is a free movies streaming site with zero ads. We let you watch movies online without having to register or paying, with over 10000 movies and TV-Series.',
-      ogDescription: 'FlixHQ is a free movies streaming site with zero ads. We let you watch movies online without having to register or paying, with over 10000 movies and TV-Series.',
-      ogImageAlt: 'FlixHQ Cinema Discovery App',
-      keywords: 'watch movies online free, watch movies online, free movies online, watch full movies online, free movie streaming, watch tv shows online, watch tv shows online free, flixhq, flixhq.to, flixhq movies, watch series online free, stream hd movies, free movies streaming site',
-      domain: 'flixhq.to',
+      documentTitle: 'FlixHQ - Watch Movies & TV Shows Online Free HD | FlixHQ Official',
+      description: 'FlixHQ is the official free movies streaming site with zero ads. Watch over 10,000+ full movies and TV series online free in full 1080p and 4K HD without registration on flixhq.ink.',
+      ogDescription: 'Official FlixHQ website to watch movies online HD for free. Watch TV shows & TV series and stream all movies and series with zero ads on flixhq.ink.',
+      ogImageAlt: 'FlixHQ - Watch Movies & TV Series Online Free',
+      keywords: 'flixhq, flixhqz, flixhq.to, flixhq.ink, watch movies online free, watch movies online, free movies online, watch full movies online, free movie streaming, watch tv shows online, watch tv shows online free, flixhq movies, watch series online free, stream hd movies, free movies streaming site, flixhq official, flixhq streaming',
+      domain: 'flixhq.ink',
       logoType: 'flixhq',
       accentGradient: 'from-emerald-400 via-teal-500 to-cyan-600',
       badgeGlowColor: 'rgba(16, 185, 129, 0.45)',
@@ -73,39 +67,14 @@ export const getDomainBranding = (): DomainBrandConfig => {
     };
   }
 
-  // 2. Cinejoy Branding (cinejoy.to, cinejoy.online, cunejo.online, or default)
-  // When accessing via cinejoy.online, maps to cinejoy.to
-  if (
-    brandParam === 'cinejoy' ||
-    hostname.includes('cinejoy') ||
-    hostname.includes('cunejo') ||
-    hostname.includes('cinejoy.online') ||
-    hostname.includes('cinejoy.to')
-  ) {
-    return {
-      brandName: 'Cinejoy',
-      brandShortName: 'Cinejoy',
-      brandSub: 'CINEMA JOY',
-      documentTitle: 'Cinejoy',
-      description: 'Stream Thousands of Movies & TV Shows Free on Cinejoy.',
-      ogDescription: 'Watch Free Movies & TV Shows Online, for free.',
-      ogImageAlt: 'Cinejoy - Watch Free Movies & TV Shows Online',
-      keywords: 'cinejoy, cinejoy.to, watch free movies, free movies to watch online, watch movies online free, free movies streaming, free movies full, free movies download, watch movies hd, movies to watch, plus, ver, assistir, filmes, series, seriados, online, gratis, torrent, legendado, dublados, Series, HD, 720p, 1080p, 4k, cinema',
-      domain: 'cinejoy.to',
-      logoType: 'cinejoy',
-      accentGradient: 'from-amber-400 via-rose-500 to-purple-600',
-      badgeGlowColor: 'rgba(245, 158, 11, 0.45)',
-    };
-  }
-
-  // 3. BingeBox Branding (bingebox.work)
-  if (brandParam === 'bingebox' || hostname.includes('bingebox') || hostname.includes('bingebox.work')) {
+  // 2. BingeBox Branding (bingebox.work)
+  if (brandParam === 'bingebox' || hostname.includes('bingebox')) {
     return {
       brandName: 'BingeBox',
       brandShortName: 'BingeBox',
       brandSub: 'BINGE WATCH',
-      documentTitle: 'BingeBox — Binge Watch Movies, TV Shows & Trailers',
-      description: 'Binge watch top trending movies, binge-worthy TV series, 4K official trailers, and TMDB user ratings with BingeBox — the ultimate streaming and cinema discovery experience.',
+      documentTitle: 'BingeBox — Binge Watch Movies, TV Shows & Trailers in HD',
+      description: 'Binge watch top trending movies, binge-worthy TV series, 4K official trailers, and TMDB user ratings with BingeBox on bingebox.work.',
       ogDescription: 'Binge watch top trending movies, binge-worthy TV series, 4K official trailers, and TMDB user ratings with BingeBox — the ultimate streaming and cinema discovery experience.',
       ogImageAlt: 'BingeBox Streaming & Discovery',
       keywords: 'BingeBox, bingebox.work, binge watch, movies, cinema, TV shows, watch trailers, stream movies, top 10 movies, film discovery, TV series, PWA streaming, TMDB ratings',
@@ -116,40 +85,62 @@ export const getDomainBranding = (): DomainBrandConfig => {
     };
   }
 
-  // 4. Cinejoy Movies Alternative domain / alias
+  // 3. PopcornMovies Branding
   if (brandParam === 'popcorn' || hostname.includes('popcorn') || hostname.includes('popcornmovies.online')) {
     return {
-      brandName: 'Cinejoy',
-      brandShortName: 'Cinejoy',
-      brandSub: 'CINEMA JOY',
-      documentTitle: 'Cinejoy',
-      description: 'Stream Thousands of Movies & TV Shows Free on Cinejoy.',
-      ogDescription: 'Watch Free Movies & TV Shows Online, for free.',
-      ogImageAlt: 'Cinejoy - Watch Free Movies & TV Shows Online',
-      keywords: 'cinejoy, cinejoy.to, watch free movies, free movies to watch online, watch movies online free, free movies streaming, free movies full, free movies download, watch movies hd, movies to watch, plus, ver, assistir, filmes, series, seriados, online, gratis, torrent, legendado, dublados, Series, HD, 720p, 1080p, 4k, cinema',
-      domain: 'cinejoy.to',
-      logoType: 'cinejoy',
-      accentGradient: 'from-amber-400 via-rose-500 to-purple-600',
+      brandName: 'PopcornMovies',
+      brandShortName: 'Popcorn',
+      brandSub: 'POPCORN CINEMA',
+      documentTitle: 'PopcornMovies - Watch Free Movies & TV Shows Online HD',
+      description: 'Stream thousands of trending movies and TV series in HD on PopcornMovies. Fast servers, no registration, and zero ads on popcornmovies.online.',
+      ogDescription: 'Watch free movies & TV shows online in HD on PopcornMovies.',
+      ogImageAlt: 'PopcornMovies - Watch Free Movies & TV Shows Online',
+      keywords: 'popcornmovies, popcornmovies.online, watch free movies, free movies to watch online, watch movies online free, free movies streaming, watch movies hd',
+      domain: 'popcornmovies.online',
+      logoType: 'popcorn',
+      accentGradient: 'from-amber-400 via-orange-500 to-red-600',
       badgeGlowColor: 'rgba(245, 158, 11, 0.45)',
     };
   }
 
-  // Default fallback (Cinejoy - cinejoy.to)
+  // 4. Cinejoy Branding (cinejoy.online, www.cinejoy.online, cinejoy.pk, cinejoy.to, or default)
+  // Competing with cinejoy.pk
   return {
     brandName: 'Cinejoy',
     brandShortName: 'Cinejoy',
     brandSub: 'CINEMA JOY',
-    documentTitle: 'Cinejoy',
-    description: 'Stream Thousands of Movies & TV Shows Free on Cinejoy.',
-    ogDescription: 'Watch Free Movies & TV Shows Online, for free.',
+    documentTitle: 'Cinejoy - Watch Free Movies & TV Shows Online in HD | Cinejoy Official',
+    description: 'Stream thousands of trending movies and TV series in full HD on Cinejoy. Zero ads, instant fast playback, multi-language subtitles, and daily updates on cinejoy.online.',
+    ogDescription: 'Stream thousands of trending movies and TV series in full HD on Cinejoy. Watch Free Movies & TV Shows Online, for free.',
     ogImageAlt: 'Cinejoy - Watch Free Movies & TV Shows Online',
-    keywords: 'cinejoy, cinejoy.to, watch free movies, free movies to watch online, watch movies online free, free movies streaming, free movies full, free movies download, watch movies hd, movies to watch, plus, ver, assistir, filmes, series, seriados, online, gratis, torrent, legendado, dublados, Series, HD, 720p, 1080p, 4k, cinema',
-    domain: 'cinejoy.to',
+    keywords: 'cinejoy, cinejoy.pk, cinejoy.online, cinejoy.to, watch free movies, free movies to watch online, watch movies online free, free movies streaming, free movies full, free movies download, watch movies hd, movies to watch, cinejoy movies, cinejoy app, cinejoy official, stream series online free, plus, ver, assistir, filmes, series, seriados, online, gratis, torrent, legendado, dublados, Series, HD, 720p, 1080p, 4k, cinema',
+    domain: 'cinejoy.online',
     logoType: 'cinejoy',
     accentGradient: 'from-amber-400 via-rose-500 to-purple-600',
     badgeGlowColor: 'rgba(245, 158, 11, 0.45)',
   };
 };
+
+/**
+ * Server-side async helper to resolve domain branding from request headers
+ */
+export async function getServerDomainBranding(): Promise<DomainBrandConfig> {
+  try {
+    const { headers } = await Promise.resolve(require('next/headers'));
+    const h = await headers();
+    const host = h.get('x-forwarded-host') || h.get('host') || null;
+    return getDomainBranding(host);
+  } catch {
+    return getDomainBranding(null);
+  }
+}
+
+/**
+ * Client-side helper
+ */
+export function getDomainBrandingClient(): DomainBrandConfig {
+  return getDomainBranding();
+}
 
 /**
  * Dynamically updates DOM meta tags, canonical link, and title based on the active domain and current page state
@@ -162,8 +153,8 @@ export const applyDomainSEO = (
   if (typeof document === 'undefined') return;
 
   const branding = getDomainBranding();
-  const isFlixHQ = branding.brandName === 'FlixHQ' || branding.domain === 'flixhq.to';
-  const isCinejoy = branding.brandName === 'Cinejoy' || branding.domain === 'cinejoy.to';
+  const isFlixHQ = branding.brandName === 'FlixHQ' || branding.domain === 'flixhq.ink';
+  const isCinejoy = branding.brandName === 'Cinejoy' || branding.domain === 'cinejoy.online';
 
   let pageTitle = branding.documentTitle;
   let pageDescription = branding.description;
@@ -179,15 +170,15 @@ export const applyDomainSEO = (
     const isTv = media.media_type === 'tv';
 
     if (isFlixHQ) {
-      pageTitle = `Watch ${title}${yearSuffix} Online Free on FlixHQ`;
-      pageDescription = `Watch ${title}${yearSuffix} online free in full HD on FlixHQ. ${media.overview ? media.overview.slice(0, 160) + '...' : `Stream ${title} without registration with zero ads on flixhq.to.`}`;
+      pageTitle = `Watch ${title}${yearSuffix} Online Free on FlixHQ - ${isTv ? 'All Seasons' : 'Full Movie'} HD`;
+      pageDescription = `Watch ${title}${yearSuffix} online free in full HD on FlixHQ. ${media.overview ? media.overview.slice(0, 160) + '...' : `Stream ${title} without registration with zero ads on flixhq.ink.`}`;
       pageOgDescription = pageDescription;
-      pageKeywords = `watch ${title} online free, ${title} full ${isTv ? 'episodes' : 'movie'}, stream ${title} hd, ${title} free streaming, ${title}${yearSuffix}, flixhq, flixhq.to, watch ${isTv ? 'tv shows' : 'movies'} online free`;
+      pageKeywords = `watch ${title} online free, ${title} full ${isTv ? 'episodes' : 'movie'}, stream ${title} hd, ${title} free streaming, ${title}${yearSuffix}, flixhq, flixhqz, flixhq.ink, watch ${isTv ? 'tv shows' : 'movies'} online free`;
     } else if (isCinejoy) {
-      pageTitle = `Watch ${title}${yearSuffix} Online Free on Cinejoy`;
-      pageDescription = `Stream ${title}${yearSuffix} free on Cinejoy. Watch Free Movies & TV Shows Online, for free. ${media.overview ? media.overview.slice(0, 150) + '...' : ''}`;
+      pageTitle = `Watch ${title}${yearSuffix} Online Free on Cinejoy - Stream Full ${isTv ? 'Episodes' : 'Movie'} in HD`;
+      pageDescription = `Stream ${title}${yearSuffix} free on Cinejoy. Watch Free Movies & TV Shows Online in HD with zero ads on cinejoy.online. ${media.overview ? media.overview.slice(0, 150) + '...' : ''}`;
       pageOgDescription = `Stream ${title}${yearSuffix} on Cinejoy for free. Watch Free Movies & TV Shows Online, for free.`;
-      pageKeywords = `cinejoy, cinejoy.to, watch ${title} online free, stream ${title}, ${title} free streaming, ${title}${yearSuffix}, watch free movies, free movies to watch online, watch movies online free`;
+      pageKeywords = `cinejoy, cinejoy.pk, cinejoy.online, watch ${title} online free, stream ${title}, ${title} free streaming, ${title}${yearSuffix}, watch free movies, free movies to watch online, watch movies online free`;
     } else {
       pageTitle = `Watch ${title}${yearSuffix} Online Free HD | ${branding.brandName} Official`;
       pageDescription = `Watch ${title}${yearSuffix} online in full 1080p HD on ${branding.brandName} (${branding.domain}). ${media.overview ? media.overview.slice(0, 150) + '...' : `Stream ${title} for free with fast servers.`}`;
@@ -196,27 +187,27 @@ export const applyDomainSEO = (
     }
   } else if (tab === 'browse') {
     if (isFlixHQ) {
-      pageTitle = 'Watch Free Movies Online in Full HD on FlixHQ - FlixHQ.to';
-      pageDescription = 'Browse and watch movies online for free on FlixHQ. High quality streaming with zero ads and no registration on flixhq.to.';
+      pageTitle = 'Watch Free Movies Online in Full HD on FlixHQ - FlixHQ Official';
+      pageDescription = 'Browse and watch movies online for free on FlixHQ. High quality streaming with zero ads and no registration on flixhq.ink.';
       pageOgDescription = pageDescription;
-      pageKeywords = 'watch free movies online, free hd movies, flixhq movies, browse movies online, watch full movies free, flixhq.to';
+      pageKeywords = 'watch free movies online, free hd movies, flixhq movies, browse movies online, watch full movies free, flixhq.ink, flixhqz';
     } else if (isCinejoy) {
-      pageTitle = 'Cinejoy - Watch Free Movies & TV Shows Online';
-      pageDescription = 'Stream Thousands of Movies & TV Shows Free on Cinejoy. Watch Free Movies & TV Shows Online, for free.';
-      pageOgDescription = 'Watch Free Movies & TV Shows Online, for free.';
-      pageKeywords = 'cinejoy, cinejoy.to, watch free movies, free movies to watch online, watch movies online free, free movies streaming, free movies full, watch movies hd, movies to watch';
+      pageTitle = 'Cinejoy - Watch Free Movies & TV Shows Online in HD';
+      pageDescription = 'Stream Thousands of Movies & TV Shows Free on Cinejoy. Watch Free Movies & TV Shows Online with zero ads on cinejoy.online.';
+      pageOgDescription = 'Watch Free Movies & TV Shows Online, for free on cinejoy.online.';
+      pageKeywords = 'cinejoy, cinejoy.pk, cinejoy.online, watch free movies, free movies to watch online, watch movies online free, free movies streaming, free movies full, watch movies hd, movies to watch';
     }
     pageCanonical = `https://${branding.domain}/?tab=browse`;
   } else if (tab === 'search' && query) {
     if (isFlixHQ) {
-      pageTitle = `Watch "${query}" Online Free on FlixHQ`;
-      pageDescription = `Watch "${query}" online for free in HD on FlixHQ with zero ads. Stream full movies and TV shows matching "${query}" on flixhq.to.`;
+      pageTitle = `Watch "${query}" Online Free on FlixHQ - Full Movie & Series HD`;
+      pageDescription = `Watch "${query}" online for free in HD on FlixHQ with zero ads. Stream full movies and TV shows matching "${query}" on flixhq.ink.`;
       pageOgDescription = pageDescription;
     } else if (isCinejoy) {
-      pageTitle = `Watch "${query}" Online Free on Cinejoy`;
-      pageDescription = `Stream "${query}" and thousands of movies & TV shows free on Cinejoy. Watch Free Movies & TV Shows Online, for free.`;
+      pageTitle = `Watch "${query}" Online Free on Cinejoy - Stream in HD`;
+      pageDescription = `Stream "${query}" and thousands of movies & TV shows free on Cinejoy. Watch Free Movies & TV Shows Online with zero ads on cinejoy.online.`;
       pageOgDescription = `Stream "${query}" and thousands of movies & TV shows free on Cinejoy. Watch Free Movies & TV Shows Online, for free.`;
-      pageKeywords = `cinejoy, cinejoy.to, watch ${query} online free, stream ${query}, watch free movies, free movies to watch online`;
+      pageKeywords = `cinejoy, cinejoy.pk, cinejoy.online, watch ${query} online free, stream ${query}, watch free movies, free movies to watch online`;
     }
     pageCanonical = `https://${branding.domain}/?tab=search&q=${encodeURIComponent(query)}`;
   }
@@ -279,4 +270,3 @@ export const applyDomainSEO = (
   }
   canonicalLink.setAttribute('href', pageCanonical);
 };
-

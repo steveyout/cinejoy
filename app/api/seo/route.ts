@@ -45,10 +45,10 @@ function escapeHtml(str: string): string {
 export async function GET(request: NextRequest) {
   try {
     const url = new URL(request.url);
-    const hostname = request.headers.get('host') || 'cinejoy.to';
+    const hostname = request.headers.get('x-forwarded-host') || request.headers.get('host') || null;
     const targetUrl = url.searchParams.get('url') || '/';
     
-    const brand: DomainBrandConfig = await getDomainBranding();
+    const brand: DomainBrandConfig = getDomainBranding(hostname);
     const parsedUrl = new URL(targetUrl, `https://${brand.domain}`);
     const pathname = parsedUrl.pathname;
     const searchParams = parsedUrl.searchParams;

@@ -10,10 +10,8 @@ Disallow: /api/seo
 Crawl-delay: 2
 
 # Sitemaps for all domains
-Sitemap: https://cinejoy.to/sitemap.xml
-Sitemap: https://flixhq.to/sitemap.xml
-Sitemap: https://cinejoy.online/sitemap.xml
 Sitemap: https://flixhq.ink/sitemap.xml
+Sitemap: https://cinejoy.online/sitemap.xml
 
 # AI Search & Large Language Model Crawlers - Full Access
 User-agent: GPTBot

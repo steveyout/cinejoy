@@ -1,74 +1,83 @@
 import { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
+import { getDomainBranding } from '@/src/utils/domainBranding';
+import { tmdbService } from '@/src/services/tmdb';
+import { generateSlug } from '@/src/utils/slug';
+import { GENRES } from '@/src/services/curatedData';
+import type { MediaItem } from '@/src/types';
 
-function resolveDomain(host: string | null): string {
-  const h = host?.toLowerCase() || '';
-  if (h.includes('flixhq')) return h.includes('flixhq.ink') ? 'flixhq.ink' : 'flixhq.to';
-  if (h.includes('flihq.to')) return 'flixhq.to';
-  if (h.includes('cinejoy.online')) return 'cinejoy.online';
-  return 'cinejoy.to';
-}
-
-// Static pages that should be in sitemap
-const staticPages = [
-  '',
-  '/browse',
-  '/browse/movie',
-  '/browse/tv',
-  '/search',
-  '/library',
-];
-
-// Generate sitemap entries for popular media (would be fetched from API in production)
-const popularMedia = [
-  // These would be replaced with actual popular movies/TV shows from TMDB
-  { id: 1368337, type: 'movie', slug: 'the-dark-knight-1368337' },
-  { id: 1190499, type: 'movie', slug: 'the-batman-1190499' },
-  { id: 157336, type: 'movie', slug: 'interstellar-157336' },
-  { id: 603692, type: 'tv', slug: 'john-wick-603692' },
-  { id: 82856, type: 'tv', slug: 'the-mandalorian-82856' },
-  { id: 1399, type: 'tv', slug: 'game-of-thrones-1399' },
-];
+export const revalidate = 86400; // 24 hours
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const h = await headers();
-  const host = h.get('host') || h.get('x-forwarded-host') || null;
-  const domain = resolveDomain(host);
-  const baseUrl = `https://${domain}`;
+  const host = h.get('x-forwarded-host') || h.get('host') || null;
+  const branding = getDomainBranding(host);
+  const baseUrl = `https://${branding.domain}`;
 
-  // Static pages
-  const staticEntries: MetadataRoute.Sitemap = staticPages.map((page) => ({
-    url: `${baseUrl}${page}`,
-    lastModified: new Date(),
-    changeFrequency: page === '' ? 'daily' : 'weekly',
-    priority: page === '' ? 1.0 : 0.8,
-  }));
-
-  // Media pages (movies and TV shows)
-  const mediaEntries: MetadataRoute.Sitemap = popularMedia.map((media) => ({
-    url: `${baseUrl}/${media.type}/${media.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly',
-    priority: 0.9,
-  }));
-
-  // Genre pages
-  const genrePages = [
-    { path: '/browse', type: 'all' },
-    { path: '/browse/movie', type: 'movie' },
-    { path: '/browse/tv', type: 'tv' },
+  // 1. Core static entries
+  const staticRoutes = [
+    { url: `${baseUrl}/`, priority: 1.0, changeFrequency: 'daily' as const },
+    { url: `${baseUrl}/?tab=browse`, priority: 0.9, changeFrequency: 'daily' as const },
+    { url: `${baseUrl}/?tab=browse&type=movie`, priority: 0.9, changeFrequency: 'daily' as const },
+    { url: `${baseUrl}/?tab=browse&type=tv`, priority: 0.9, changeFrequency: 'daily' as const },
+    { url: `${baseUrl}/?tab=search`, priority: 0.8, changeFrequency: 'weekly' as const },
+    { url: `${baseUrl}/?tab=library`, priority: 0.5, changeFrequency: 'monthly' as const },
   ];
 
-  const genreEntries: MetadataRoute.Sitemap = genrePages.map((genre) => ({
-    url: `${baseUrl}${genre.path}`,
+  // 2. Fetch popular/trending media items from TMDB
+  const mediaMap = new Map<string, MediaItem>();
+
+  try {
+    const [trending, popMovies, trendingTv, topRanked, topRatedMovies] = await Promise.allSettled([
+      tmdbService.getTrending('all', 'week'),
+      tmdbService.getPopularMovies(),
+      tmdbService.getTrendingTV(),
+      tmdbService.getTopRanked(),
+      tmdbService.getTopRated('movie'),
+    ]);
+
+    const addItems = (result: PromiseSettledResult<MediaItem[]>) => {
+      if (result.status === 'fulfilled' && Array.isArray(result.value)) {
+        for (const item of result.value) {
+          if (item && item.id) {
+            const type = item.media_type === 'tv' ? 'tv' : 'movie';
+            const key = `${type}-${item.id}`;
+            if (!mediaMap.has(key)) {
+              mediaMap.set(key, item);
+            }
+          }
+        }
+      }
+    };
+
+    addItems(trending);
+    addItems(popMovies);
+    addItems(trendingTv);
+    addItems(topRanked);
+    addItems(topRatedMovies);
+  } catch (err) {
+    console.error('[Sitemap] TMDB fetch error:', err);
+  }
+
+  // 3. Transform media into sitemap entries
+  const mediaEntries: MetadataRoute.Sitemap = Array.from(mediaMap.values()).map((media) => {
+    const type = media.media_type === 'tv' ? 'tv' : 'movie';
+    const slug = generateSlug(media.title || media.name, media.id);
+    return {
+      url: `${baseUrl}/${type}/${slug}`,
+      lastModified: media.release_date || media.first_air_date ? new Date(media.release_date || media.first_air_date!) : new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.85,
+    };
+  });
+
+  // 4. Genre browse entries
+  const genreEntries: MetadataRoute.Sitemap = GENRES.map((g) => ({
+    url: `${baseUrl}/?tab=browse&genre=${g.id}`,
     lastModified: new Date(),
-    changeFrequency: 'weekly',
+    changeFrequency: 'weekly' as const,
     priority: 0.7,
   }));
 
-  return [
-    ...staticEntries,
-    ...mediaEntries,
-    ...genreEntries,
-  ];
+  return [...staticRoutes, ...genreEntries, ...mediaEntries];
 }

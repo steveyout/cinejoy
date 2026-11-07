@@ -86,8 +86,7 @@ function resolveDomainBrand(hostname: string, reqUrl?: string): DomainBrand {
     }
   }
 
-  // 1. FlixHQ Domains (flixhq.to, flixhq.ink, flixhq, or query ?brand=flixhq)
-  // Maps flixhq.ink directly to flixhq.to
+  // 1. FlixHQ Domains (flixhq.ink, flixhq.to, flixhq, or query ?brand=flixhq)
   if (
     brandParam === 'flixhq' ||
     host.includes('flixhq') ||
@@ -98,25 +97,24 @@ function resolveDomainBrand(hostname: string, reqUrl?: string): DomainBrand {
     return {
       brandName: 'FlixHQ',
       brandShortName: 'FlixHQ',
-      domain: 'flixhq.to',
-      documentTitle: 'FlixHQ - Watch TV Shows Online Free, Watch Movies Online Free',
-      description: 'FlixHQ is a free movies streaming site with zero ads. We let you watch movies online without having to register or paying, with over 10000 movies and TV-Series.',
-      keywords: 'watch movies online free, watch movies online, free movies online, watch full movies online, free movie streaming, watch tv shows online, watch tv shows online free, flixhq, flixhq.to, flixhq movies, watch series online free, stream hd movies, free movies streaming site',
-      ogDescription: 'FlixHQ is a free movies streaming site with zero ads. We let you watch movies online without having to register or paying, with over 10000 movies and TV-Series.',
-      ogImageAlt: 'FlixHQ Cinema Discovery App',
+      domain: 'flixhq.ink',
+      documentTitle: 'FlixHQ - Watch Movies & TV Shows Online Free HD | FlixHQ Official',
+      description: 'FlixHQ is the official free movies streaming site with zero ads. Watch over 10,000+ full movies and TV series online free in full 1080p and 4K HD without registration on flixhq.ink.',
+      keywords: 'flixhq, flixhqz, flixhq.to, flixhq.ink, watch movies online free, watch movies online, free movies online, watch full movies online, free movie streaming, watch tv shows online, watch tv shows online free, flixhq movies, watch series online free, stream hd movies, free movies streaming site, flixhq official, flixhq streaming',
+      ogDescription: 'Official FlixHQ website to watch movies online HD for free. Watch TV shows & TV series and stream all movies and series with zero ads on flixhq.ink.',
+      ogImageAlt: 'FlixHQ - Watch Movies & TV Series Online Free',
     };
   }
 
-  // 2. Cinejoy Domains (cinejoy.to, cinejoy.online, cunejo.online, or default)
-  // Maps cinejoy.online and all aliases directly to cinejoy.to
+  // 2. Cinejoy Domains (cinejoy.online, cinejoy.pk, cinejoy.to, or default)
   return {
     brandName: 'Cinejoy',
     brandShortName: 'Cinejoy',
-    domain: 'cinejoy.to',
-    documentTitle: 'Cinejoy',
-    description: 'Stream Thousands of Movies & TV Shows Free on Cinejoy.',
-    keywords: 'cinejoy, cinejoy.to, watch free movies, free movies to watch online, watch movies online free, free movies streaming, free movies full, free movies download, watch movies hd, movies to watch, plus, ver, assistir, filmes, series, seriados, online, gratis, torrent, legendado, dublados, Series, HD, 720p, 1080p, 4k, cinema',
-    ogDescription: 'Watch Free Movies & TV Shows Online, for free.',
+    domain: 'cinejoy.online',
+    documentTitle: 'Cinejoy - Watch Free Movies & TV Shows Online in HD | Cinejoy Official',
+    description: 'Stream thousands of trending movies and TV series in full HD on Cinejoy. Zero ads, instant fast playback, multi-language subtitles, and daily updates on cinejoy.online.',
+    keywords: 'cinejoy, cinejoy.pk, cinejoy.online, cinejoy.to, watch free movies, free movies to watch online, watch movies online free, free movies streaming, free movies full, free movies download, watch movies hd, movies to watch, cinejoy movies, cinejoy app, cinejoy official, stream series online free, plus, ver, assistir, filmes, series, seriados, online, gratis, torrent, legendado, dublados, Series, HD, 720p, 1080p, 4k, cinema',
+    ogDescription: 'Stream thousands of trending movies and TV series in full HD on Cinejoy. Watch Free Movies & TV Shows Online, for free.',
     ogImageAlt: 'Cinejoy - Watch Free Movies & TV Shows Online',
   };
 }

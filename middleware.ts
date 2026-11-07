@@ -17,7 +17,7 @@ export const config = {
 
 export function middleware(request: NextRequest) {
   const url = request.nextUrl;
-  const hostname = request.headers.get('host');
+  const hostname = request.headers.get('x-forwarded-host') || request.headers.get('host');
   const path = url.pathname;
 
   // Domain-based branding detection
@@ -26,18 +26,16 @@ export function middleware(request: NextRequest) {
   
   if (hostname) {
     const hostLower = hostname.toLowerCase();
-    if (hostLower.includes('flixhq') || hostLower.includes('flihq.to') || hostLower.includes('flixhq.to') || hostLower.includes('flixhq.ink')) {
+    if (hostLower.includes('flixhq') || hostLower.includes('flihq.to') || hostLower.includes('flixhq.to') || hostLower.includes('flixhq.ink') || hostLower.includes('flix')) {
       isFlixHQ = true;
       isCinejoy = false;
-    } else if (hostLower.includes('cinejoy.online') || hostLower.includes('cinejoy.to')) {
+    } else if (hostLower.includes('cinejoy.online') || hostLower.includes('cinejoy.to') || hostLower.includes('cinejoy.pk') || hostLower.includes('cinejoy')) {
       isCinejoy = true;
       isFlixHQ = false;
     }
   }
 
-  let brandDomain = isFlixHQ ? (hostname?.includes('flixhq.ink') ? 'flixhq.ink' : 'flixhq.to') : 
-                     isCinejoy ? (hostname?.includes('cinejoy.online') ? 'cinejoy.online' : 'cinejoy.to') : 
-                     'cinejoy.to';
+  let brandDomain = isFlixHQ ? 'flixhq.ink' : isCinejoy ? 'cinejoy.online' : 'cinejoy.online';
 
   // Handle favicon requests with domain-specific icons
   if (path === '/favicon.ico' || path === '/favicon.png') {

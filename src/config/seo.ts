@@ -22,8 +22,8 @@ export interface SEOSettings {
 /**
  * Get domain-specific SEO settings
  */
-export function getSEOSettings(): SEOSettings {
-  const brand = getDomainBranding();
+export function getSEOSettings(host?: string | null): SEOSettings {
+  const brand = getDomainBranding(host);
   const domain = brand.domain;
   const baseUrl = `https://${domain}`;
   

@@ -35,11 +35,6 @@ const nextConfig = {
       },
     ],
   },
-  // Middleware is still supported, this acknowledges the current setup
-  experimental: {
-    // Enable middleware support explicitly
-    middleware: true,
-  },
 };
 
 export default nextConfig;

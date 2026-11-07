@@ -8,6 +8,7 @@ import { TopRankedRow } from './TopRankedRow';
 import { MediaSection } from './MediaSection';
 import { InstallBanner } from './InstallBanner';
 import { HomeViewSkeleton } from './Skeletons';
+import { SEOSection } from './SEOSection';
 import { useApp } from '../context/AppContext';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -187,6 +188,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ mediaFilter, onSelectGenre }
           badge="Explosive"
         />
       )}
+
+      {/* 10. Semantic Crawlable SEO & FAQ Section */}
+      <SEOSection onSelectGenre={onSelectGenre} />
     </div>
   );
 };
