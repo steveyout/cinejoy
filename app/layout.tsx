@@ -285,6 +285,46 @@ export default async function RootLayout({
         <Providers>
           {children}
         </Providers>
+
+        {/* Ad Script 1 (160x300) */}
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `
+              atOptions = {
+                'key' : '05508544d23e33392d7fe51d5ef31bf1',
+                'format' : 'iframe',
+                'height' : 300,
+                'width' : 160,
+                'params' : {}
+              };
+            `,
+          }}
+        />
+        <script
+          type="text/javascript"
+          src="https://bancadeltempoidea.org/22/05508544d23e33392d7fe51d5ef31bf1"
+        />
+
+        {/* Ad Script 2 (160x600) */}
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `
+              atOptions = {
+                'key' : 'e6f6685c31de0eb79456be3f9d6b273d',
+                'format' : 'iframe',
+                'height' : 600,
+                'width' : 160,
+                'params' : {}
+              };
+            `,
+          }}
+        />
+        <script
+          type="text/javascript"
+          src="https://bancadeltempoidea.org/22/e6f6685c31de0eb79456be3f9d6b273d"
+        />
       </body>
     </html>
   );
